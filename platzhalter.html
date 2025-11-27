@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Koala Welt</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Coiny&display=swap');
+
+        body {
+            background-color: #d8f3dc;
+            font-family: Coiny;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background-color: #95d5b2;
+            padding: 14px;
+            border-radius: 10px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .navbar a {
+            color: rgb(0, 85, 7);
+            text-decoration: none;
+            margin: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            transition: .3s ease-in;
+        }
+
+        .navbar a:hover {
+            color: rgb(62, 133, 55);
+            font-size: 40px;
+            transition: .3s ease-out;
+        }
+
+        #score {
+            font-size: 30px;
+            color: #015c36;
+            margin-top: 8px;
+        }
+
+        #game {
+            background: #e3ffd9;
+            border: 3px solid #555;
+            margin-top: 20px;
+        }
+
+        .h1 {
+            color: #197a52;
+            font-size: 50px;
+            margin-top: 7vw;
+        }
+
+        .p {
+            font-size: 30px;
+            margin: 26px;
+            padding: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <p class="h1">AI MADE!</p>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <a href="index.html">Home</a>
+        <a href="bilder.html">Bilder</a>
+        <a href="about.html">Über Uns</a>
+        <a href="fakten.html">Fakten</a>
+        <a href="platzhalter.html">Spaß</a>
+    </div>
+
+    <!-- SCORE -->
+    <div id="score">Score: 0</div>
+
+    <!-- GAME CANVAS -->
+    <canvas id="game" width="500" height="500"></canvas>
+
+
+    <!-- GAME SCRIPT -->
+    <script>
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+        const size = 25;
+
+        let velocity = { x: 0, y: 0 };
+
+        // Snake-Koala-Körper
+        let koala = [{ x: 200, y: 200 }];
+
+        let eucalyptus = spawnLeaf();
+        let score = 0;
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "w" && velocity.y === 0) velocity = { x: 0, y: -1 };
+            if (e.key === "s" && velocity.y === 0) velocity = { x: 0, y: 1 };
+            if (e.key === "a" && velocity.x === 0) velocity = { x: -1, y: 0 };
+            if (e.key === "d" && velocity.x === 0) velocity = { x: 1, y: 0 };
+        });
+
+        function spawnLeaf() {
+            return {
+                x: Math.floor(Math.random() * (canvas.width / size)) * size,
+                y: Math.floor(Math.random() * (canvas.height / size)) * size
+            };
+        }
+
+        function update() {
+            const head = {
+                x: koala[0].x + velocity.x * size,
+                y: koala[0].y + velocity.y * size
+            };
+
+            // Wraparound
+            if (head.x < 0) head.x = canvas.width - size;
+            if (head.x >= canvas.width) head.x = 0;
+            if (head.y < 0) head.y = canvas.height - size;
+            if (head.y >= canvas.height) head.y = 0;
+
+            koala.unshift(head);
+
+            if (head.x === eucalyptus.x && head.y === eucalyptus.y) {
+                score++;
+                document.getElementById("score").innerText = "Score: " + score;
+                eucalyptus = spawnLeaf();
+            } else {
+                koala.pop();
+            }
+
+            // Self Collision
+            for (let i = 1; i < koala.length; i++) {
+                if (koala[i].x === head.x && koala[i].y === head.y) {
+                    alert("Game Over! Score: " + score);
+                    location.reload();
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Koala Körper
+            ctx.fillStyle = "#888";
+            koala.forEach(part => {
+                ctx.fillRect(part.x, part.y, size, size);
+            });
+
+            // Blatt
+            ctx.fillStyle = "green";
+            ctx.fillRect(eucalyptus.x, eucalyptus.y, size, size);
+        }
+
+        // Langsames Spiel
+        const SPEED = 150; // 150 ms pro Schritt → kannst du anpassen
+        setInterval(() => {
+            update();
+            draw();
+        }, SPEED);
+        
+    </script>
+
+
+
+</body>
+
+</html>
